@@ -20,7 +20,7 @@ export default async function HomePage() {
 
   return (
     <LandingShell newsItems={newsItems}>
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 pb-10 pt-4 sm:gap-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 pb-28 pt-4 sm:gap-20 sm:px-6 lg:gap-24 lg:pb-16 lg:px-8">
         <HeroSection />
         <StatsStrip
           allowedCount={allowedUsers.count}

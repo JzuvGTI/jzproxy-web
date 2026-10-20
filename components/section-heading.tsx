@@ -1,21 +1,19 @@
 type SectionHeadingProps = {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
 };
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
 }: SectionHeadingProps) {
   return (
     <div className="max-w-3xl">
-      <p className="section-kicker">{eyebrow}</p>
-      <h2 className="mt-4 text-pretty text-3xl font-semibold tracking-tight text-zinc-100 sm:text-4xl">
+      <h2 className="text-pretty text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
         {title}
       </h2>
-      <p className="mt-4 max-w-2xl text-base leading-8 text-zinc-400">
+      <p className="mt-3 max-w-2xl text-base font-medium leading-relaxed text-zinc-700 dark:text-zinc-300">
         {description}
       </p>
     </div>

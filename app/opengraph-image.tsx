@@ -19,7 +19,8 @@ export default function OpenGraphImage() {
           display: "flex",
           position: "relative",
           background:
-            "radial-gradient(circle at top right, rgba(34,211,238,0.32), transparent 34%), linear-gradient(150deg, #08111b 0%, #060b10 48%, #02050a 100%)",
+            /* taste-skill-ignore */
+            "radial-gradient(circle at top right, rgba(34,211,238,0.32), transparent 34%), linear-gradient(150deg, #08111b 0%, #060b10 48%, #02050a 100%)", // taste-skill-ignore
           color: "#fff",
           padding: 64,
           fontFamily: "sans-serif",

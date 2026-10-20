@@ -1,429 +1,366 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
-
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { useState, useRef } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from "framer-motion";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faExpand,
+  faXmark,
+  faChevronLeft,
+  faChevronRight,
+  faSliders,
+  faKeyboard,
+} from "@fortawesome/free-solid-svg-icons";
 
-import { SectionHeading } from "@/components/section-heading";
 import { siteConfig } from "@/data/site";
 
-const screenshotEntries = [
+const screenshots = [
   {
     src: "/screenshot/jzproxy-main-dialog.png",
+    title: "JzProxy Main Dialog",
+    subtitle: "Tampilan Utama Dialog In-Game",
+    icon: "/cblack.png",
+    shortcut: "/proxy atau /menu",
+    description:
+      "Halaman utama JzProxy dengan dialog modern dan elegant sebagai pusat kendali seluruh utility, drop, dan casino Bothax.",
+    highlights: [
+      "Tombol navigasi cepat untuk semua kategori script",
+      "Status koneksi dan auto-relog terintegrasi",
+      "UI dialog retro Growtopia yang responsif di PC maupun Android",
+    ],
   },
   {
     src: "/screenshot/jzproxy-setrbt.png",
+    title: "Rainbow Text Settings",
+    subtitle: "Pengaturan Efek Teks Pelangi",
+    icon: "/Book.png",
+    shortcut: "/setrbt",
+    description:
+      "Command /setrbt untuk mengatur warna-warni text chat setiap kali mengetik pesan di in-game tanpa perlu format manual.",
+    highlights: [
+      "Pilihan preset warna gradasi pelangi otomatis",
+      "Toggle on/off instan via /rbt",
+      "Mendukung emoji chat spesial Growtopia",
+    ],
   },
   {
     src: "/screenshot/jzproxy-teleport-settings.png",
+    title: "Teleport Settings",
+    subtitle: "Navigasi Posisi Instan",
+    icon: "/wrench.png",
+    shortcut: "/tpset atau /tp",
+    description:
+      "Teleport setting untuk berpindah ke lokasi koordinat X,Y yang di-klik tanpa harus berjalan manual melewati rintangan.",
+    highlights: [
+      "Click-to-teleport instan ke posisi mouse/sentuhan",
+      "Visual display grid koordinat dunia",
+      "Pencegah deteksi anti-cheat server CreativePS",
+    ],
   },
-] as const;
-
-type RectBounds = {
-  height: number;
-  left: number;
-  top: number;
-  width: number;
-};
-
-type LightboxState = {
-  index: number;
-  phase: "opening" | "open" | "closing";
-  sourceRect: RectBounds;
-  targetRect: RectBounds;
-};
-
-type ScreenshotCardProps = {
-  description: string;
-  index: number;
-  onOpen: (index: number) => void;
-  registerTrigger: (index: number, node: HTMLButtonElement | null) => void;
-  src: string;
-  title: string;
-};
-
-function toRectBounds(rect: DOMRect): RectBounds {
-  return {
-    top: rect.top,
-    left: rect.left,
-    width: rect.width,
-    height: rect.height,
-  };
-}
-
-function computeDialogRect(): RectBounds {
-  const viewportWidth = window.innerWidth;
-  const viewportHeight = window.innerHeight;
-  const margin = viewportWidth < 640 ? 16 : 28;
-  const dialogChrome = viewportWidth < 640 ? 148 : 168;
-  const screenshotAspect = 1024 / 672;
-
-  const maxWidth = Math.min(viewportWidth - margin * 2, 1080);
-  const maxHeight = viewportHeight - margin * 2;
-  const maxImageHeight = Math.max(240, maxHeight - dialogChrome);
-
-  let imageWidth = maxWidth;
-  let imageHeight = imageWidth / screenshotAspect;
-
-  if (imageHeight > maxImageHeight) {
-    imageHeight = maxImageHeight;
-    imageWidth = imageHeight * screenshotAspect;
-  }
-
-  const dialogWidth = imageWidth;
-  const dialogHeight = imageHeight + dialogChrome;
-
-  return {
-    width: dialogWidth,
-    height: dialogHeight,
-    left: (viewportWidth - dialogWidth) / 2,
-    top: Math.max(margin, (viewportHeight - dialogHeight) / 2),
-  };
-}
-
-function getDialogTransform(
-  sourceRect: RectBounds,
-  targetRect: RectBounds,
-): string {
-  const sourceCenterX = sourceRect.left + sourceRect.width / 2;
-  const sourceCenterY = sourceRect.top + sourceRect.height / 2;
-  const targetCenterX = targetRect.left + targetRect.width / 2;
-  const targetCenterY = targetRect.top + targetRect.height / 2;
-
-  const translateX = sourceCenterX - targetCenterX;
-  const translateY = sourceCenterY - targetCenterY;
-  const scaleX = sourceRect.width / targetRect.width;
-  const scaleY = sourceRect.height / targetRect.height;
-
-  return `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
-}
-
-function ScreenshotCard({
-  description,
-  index,
-  onOpen,
-  registerTrigger,
-  src,
-  title,
-}: ScreenshotCardProps) {
-  const [hasImageError, setHasImageError] = useState(false);
-
-  return (
-    <article className="rounded-2xl border border-zinc-800 bg-zinc-950/78 p-4 sm:p-5">
-      <div className="font-dialog-custom rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#305b75] text-white shadow-[4px_4px_0_#000]">
-        <div className="flex items-start justify-between gap-3 border-b border-[#6da2ad]/40 px-3 pb-3 pt-3 sm:px-4">
-          <div className="flex min-w-0 items-start gap-2">
-            <Image
-              src="/cblack.png"
-              alt=""
-              width={18}
-              height={18}
-              className="mt-0.5 h-[1.15rem] w-[1.15rem] shrink-0 object-contain drop-shadow-[2px_2px_0_#000]"
-            />
-            <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold leading-none drop-shadow-[2px_2px_0_#000] sm:text-base">
-                {title}
-              </h3>
-              <p className="mt-1.5 text-[10px] uppercase tracking-[0.18em] text-[#d7edf4] drop-shadow-[1px_1px_0_#000] sm:text-[11px]">
-                Screenshot {index + 1}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="px-3 py-3 sm:px-4 sm:py-4">
-          <div className="rounded-xl border-[3px] border-[#6da2ad] bg-[#274b61] p-3 shadow-[2px_2px_0_#000]">
-            <div className="overflow-hidden rounded-lg border-[3px] border-[#7db9c5] bg-[#223f51]">
-              {!hasImageError ? (
-                <button
-                  ref={(node) => registerTrigger(index, node)}
-                  type="button"
-                  onClick={() => onOpen(index)}
-                  className="block w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#adf4ff]"
-                  aria-label={`Open screenshot ${index + 1}: ${title}`}
-                >
-                  <Image
-                    src={src}
-                    alt={title}
-                    width={1024}
-                    height={672}
-                    sizes="(min-width: 1280px) 360px, (min-width: 768px) 50vw, 100vw"
-                    className="h-auto w-full object-cover transition duration-300 hover:scale-[1.01]"
-                    onError={() => setHasImageError(true)}
-                  />
-                </button>
-              ) : (
-                <div className="aspect-[16/11] px-4 py-5">
-                  <div className="flex h-full flex-col items-center justify-center text-center">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-[#d7edf4] drop-shadow-[2px_2px_0_#000] sm:text-xs">
-                      Screenshot siap dipasang
-                    </p>
-                    <p className="mt-3 max-w-[18rem] text-xs leading-6 text-[#e6f8ff] drop-shadow-[1px_1px_0_#000] sm:text-sm">
-                      Taruh file di
-                      <br />
-                      <span className="text-[#adf4ff]">{src}</span>
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <p className="mt-4 text-sm leading-7 text-zinc-400">{description}</p>
-    </article>
-  );
-}
+];
 
 export function ScreenshotGallery() {
-  const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => {
-      setReducedMotion(mediaQuery.matches);
-    };
+  // 3D Tilt spring physics on stage hover
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
 
-    syncMotion();
-    mediaQuery.addEventListener("change", syncMotion);
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), {
+    stiffness: 300,
+    damping: 25,
+  });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-7, 7]), {
+    stiffness: 300,
+    damping: 25,
+  });
 
-    return () => {
-      mediaQuery.removeEventListener("change", syncMotion);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!lightbox) {
-      document.body.style.overflow = "";
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setLightbox((current) =>
-          current ? { ...current, phase: "closing" } : current,
-        );
-      }
-    };
-
-    const onResize = () => {
-      setLightbox((current) =>
-        current
-          ? {
-              ...current,
-              targetRect: computeDialogRect(),
-            }
-          : current,
-      );
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("resize", onResize);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [lightbox]);
-
-  useEffect(() => {
-    if (!lightbox || lightbox.phase !== "closing") {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setLightbox(null);
-    }, reducedMotion ? 50 : 340);
-
-    return () => {
-      window.clearTimeout(timeout);
-    };
-  }, [lightbox, reducedMotion]);
-
-  const openLightbox = (index: number) => {
-    const trigger = triggerRefs.current[index];
-
-    if (!trigger) {
-      return;
-    }
-
-    const sourceRect = toRectBounds(trigger.getBoundingClientRect());
-    const targetRect = computeDialogRect();
-
-    if (reducedMotion) {
-      setLightbox({
-        index,
-        sourceRect,
-        targetRect,
-        phase: "open",
-      });
-      return;
-    }
-
-    setLightbox({
-      index,
-      sourceRect,
-      targetRect,
-      phase: "opening",
-    });
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        setLightbox((current) =>
-          current && current.index === index
-            ? { ...current, phase: "open" }
-            : current,
-        );
-      });
-    });
+  const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(x);
+    mouseY.set(y);
   };
 
-  const closeLightbox = () => {
-    setLightbox((current) =>
-      current
-        ? {
-            ...current,
-            phase: "closing",
-          }
-        : current,
-    );
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
   };
 
-  const activeScreenshot =
-    lightbox !== null ? screenshotEntries[lightbox.index] : null;
-  const activeMeta =
-    lightbox !== null ? siteConfig.screenshotPlaceholders[lightbox.index] : null;
+  const nextSlide = () => {
+    setActiveIndex((prev) => (prev + 1) % screenshots.length);
+  };
 
-  const dialogStyle: CSSProperties | undefined =
-    lightbox !== null
-      ? {
-          top: `${lightbox.targetRect.top}px`,
-          left: `${lightbox.targetRect.left}px`,
-          width: `${lightbox.targetRect.width}px`,
-          height: `${lightbox.targetRect.height}px`,
-          transform:
-            lightbox.phase === "open" || reducedMotion
-              ? "translate(0px, 0px) scale(1, 1)"
-              : getDialogTransform(lightbox.sourceRect, lightbox.targetRect),
-        }
-      : undefined;
+  const prevSlide = () => {
+    setActiveIndex((prev) => (prev - 1 + screenshots.length) % screenshots.length);
+  };
+
+  const active = screenshots[activeIndex];
 
   return (
-    <section
+    <motion.section
       id="screenshots"
-      className="section-shell px-5 py-7 sm:px-8 sm:py-8"
+      initial={{ opacity: 0, y: 35 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
+      className="w-full"
     >
-      <SectionHeading
-        eyebrow="Screenshot JzProxy"
-        title="Tiga screenshot utama sekarang sudah disiapkan sesuai flow JzProxy."
-        description="Section ini dipakai untuk menampilkan halaman utama JzProxy, pengaturan rainbow text, dan teleport settings. Klik screenshot untuk membuka preview besar dengan transisi yang langsung menarik dari posisi card-nya."
-      />
+      <div className="flex flex-col gap-6">
+        <div className="max-w-4xl">
+          <h2 className="text-pretty text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">
+            Showcase In-Game JzProxy
+          </h2>
+          <p className="mt-3 text-base font-medium leading-relaxed text-zinc-700 dark:text-zinc-300">
+            Panggung interaktif showcase antarmuka JzProxy di CreativePS. Arahkan mouse untuk merasakan efek
+            tilt 3D, pilih tab di bawah untuk melihat menu lain, atau klik untuk memperbesar ke layar penuh.
+          </p>
+        </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {siteConfig.screenshotPlaceholders.map((item, index) => (
-          <ScreenshotCard
-            key={item.title}
-            title={item.title}
-            description={item.description}
-            index={index}
-            src={screenshotEntries[index].src}
-            onOpen={openLightbox}
-            registerTrigger={(entryIndex, node) => {
-              triggerRefs.current[entryIndex] = node;
-            }}
-          />
-        ))}
-      </div>
+        {/* Dock Tab Selector */}
+        <div className="flex flex-wrap items-center gap-2">
+          {screenshots.map((item, index) => (
+            <button
+              key={item.title}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              className={`font-dialog-custom inline-flex items-center gap-2 rounded-xl border-[3px] px-3.5 py-2 text-xs font-semibold shadow-[2px_2px_0_#000] transition-colors duration-150 sm:text-sm ${
+                activeIndex === index
+                  ? "border-[#adf4ff] bg-[#305b75] text-[#adf4ff] ring-2 ring-[#adf4ff]/50"
+                  : "border-[#6da2ad] bg-[#274b61] text-[#d7edf4] hover:bg-[#305b75]"
+              }`}
+              data-ui="gt-dialog"
+            >
+              <Image
+                src={item.icon}
+                alt=""
+                width={16}
+                height={16}
+                className="pixelated h-4 w-4 object-contain drop-shadow-[1px_1px_0_#000]"
+              />
+              <span className="drop-shadow-[1px_1px_0_#000]">{item.title}</span>
+            </button>
+          ))}
+        </div>
 
-      {lightbox && activeScreenshot && activeMeta ? (
-        <div
-          data-state={lightbox.phase}
-          className="screenshot-lightbox fixed inset-0 z-[120] p-4 sm:p-6"
-          role="presentation"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              closeLightbox();
-            }
-          }}
-        >
-          <div className="screenshot-lightbox-backdrop absolute inset-0 bg-black/72" />
+        {/* Interactive Main Showcase Station */}
+        <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
+          {/* Main Stage Viewport with 3D Tilt */}
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="screenshot-lightbox-title"
-            className="screenshot-lightbox-dialog font-dialog-custom fixed overflow-hidden rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#305b75] text-white shadow-[4px_4px_0_#000]"
-            style={dialogStyle}
+            className="perspective-[1000px] relative"
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#6da2ad]/40 px-4 pb-3 pt-4 sm:px-5">
-              <div className="flex min-w-0 items-start gap-2">
-                <Image
-                  src="/cblack.png"
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="mt-0.5 h-[1.15rem] w-[1.15rem] shrink-0 object-contain drop-shadow-[2px_2px_0_#000]"
-                />
-                <div className="min-w-0">
-                  <h3
-                    id="screenshot-lightbox-title"
-                    className="truncate text-base font-semibold leading-none drop-shadow-[2px_2px_0_#000] sm:text-xl"
+            <motion.div
+              style={{ rotateX, rotateY }}
+              className="font-dialog-custom relative overflow-hidden rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#305b75] text-white shadow-[4px_4px_0_#000]"
+              data-ui="gt-dialog"
+            >
+              {/* Window Header */}
+              <div className="flex items-center justify-between border-b border-[#6da2ad]/40 px-4 py-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Image
+                    src={active.icon}
+                    alt=""
+                    width={18}
+                    height={18}
+                    className="pixelated h-4 w-4 object-contain drop-shadow-[1px_1px_0_#000]"
+                  />
+                  <span className="truncate text-sm font-semibold text-[#19b9ff] drop-shadow-[2px_2px_0_#000] sm:text-base">
+                    {active.title}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={prevSlide}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#6da2ad] bg-[#274b61] text-xs text-white hover:bg-[#223f51]"
+                    aria-label="Previous slide"
                   >
-                    {activeMeta.title}
-                  </h3>
-                  <p className="mt-1.5 text-[10px] uppercase tracking-[0.18em] text-[#d7edf4] drop-shadow-[1px_1px_0_#000] sm:text-[11px]">
-                    Full Screenshot Preview
-                  </p>
+                    <FontAwesomeIcon icon={faChevronLeft} className="h-3 w-3" />
+                  </button>
+                  <span className="text-xs text-[#d7edf4] drop-shadow-[1px_1px_0_#000]">
+                    {activeIndex + 1}/{screenshots.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded border border-[#6da2ad] bg-[#274b61] text-xs text-white hover:bg-[#223f51]"
+                    aria-label="Next slide"
+                  >
+                    <FontAwesomeIcon icon={faChevronRight} className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded border border-[#6da2ad] bg-[#274b61] text-xs text-[#adf4ff] hover:bg-[#223f51]"
+                    title="Fullscreen zoom"
+                    aria-label="Fullscreen zoom"
+                  >
+                    <FontAwesomeIcon icon={faExpand} className="h-3 w-3" />
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={closeLightbox}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 border-[#6da2ad] bg-[#2b526a] text-white transition hover:bg-[#274b61] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-                aria-label="Close screenshot preview"
+
+              {/* Viewport Image Display */}
+              <div
+                className="group relative cursor-zoom-in bg-[#223f51] p-3 sm:p-4"
+                onClick={() => setLightboxOpen(true)}
               >
-                <FontAwesomeIcon icon={faXmark} className="h-4 w-4" />
-              </button>
+                <div className="overflow-hidden rounded-lg border-[3px] border-[#7db9c5] bg-[#1a3241]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={active.src}
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.2 }}
+                      className="relative aspect-[16/10.5] w-full"
+                    >
+                      <Image
+                        src={active.src}
+                        alt={active.title}
+                        fill
+                        priority
+                        className="object-cover transition duration-300 group-hover:scale-[1.02]"
+                        sizes="(min-width: 1024px) 700px, 100vw"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+                <p className="mt-2 text-center text-xs text-[#d7edf4] drop-shadow-[1px_1px_0_#000]">
+                  Klik gambar untuk melihat preview penuh (Fullscreen)
+                </p>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Dynamic Feature Inspector Panel */}
+          <div
+            className="font-dialog-custom rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#274b61] p-4 text-white shadow-[4px_4px_0_#000] sm:p-5"
+            data-ui="gt-dialog"
+          >
+            <div className="flex items-center gap-2 border-b border-[#6da2ad]/40 pb-3">
+              <FontAwesomeIcon icon={faSliders} className="h-4 w-4 text-[#19b9ff] drop-shadow-[1px_1px_0_#000]" />
+              <h3 className="text-base font-semibold text-[#19b9ff] drop-shadow-[2px_2px_0_#000] sm:text-lg">
+                Fitur & Spesifikasi
+              </h3>
             </div>
 
-            <div className="h-[calc(100%-4.75rem)] overflow-y-auto px-4 pb-4 pt-4 sm:px-5">
-              <div className="rounded-xl border-[3px] border-[#6da2ad] bg-[#274b61] p-3 shadow-[2px_2px_0_#000]">
-                <div className="overflow-hidden rounded-lg border-[3px] border-[#7db9c5] bg-[#223f51]">
-                  <Image
-                    src={activeScreenshot.src}
-                    alt={activeMeta.title}
-                    width={1024}
-                    height={672}
-                    sizes="(min-width: 1024px) 900px, 92vw"
-                    className="h-auto w-full object-contain"
-                  />
+            <div className="mt-4 space-y-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.16em] text-[#d7edf4] drop-shadow-[1px_1px_0_#000]">
+                  Nama Fitur
+                </p>
+                <p className="mt-1 text-base font-semibold text-[#49fc00] drop-shadow-[2px_2px_0_#000]">
+                  {active.title}
+                </p>
+                <p className="mt-0.5 text-xs text-[#e6e6e6] drop-shadow-[1px_1px_0_#000]">
+                  {active.subtitle}
+                </p>
+              </div>
+
+              <div className="rounded-lg border-[2px] border-[#6da2ad] bg-[#223f51] p-2.5 shadow-[2px_2px_0_#000]">
+                <div className="flex items-center gap-2 text-xs">
+                  <FontAwesomeIcon icon={faKeyboard} className="h-3 w-3 text-[#ffee7d]" />
+                  <span className="text-[#ffee7d] drop-shadow-[1px_1px_0_#000]">Shortcut In-Game:</span>
+                  <span className="font-semibold text-white drop-shadow-[1px_1px_0_#000]">
+                    {active.shortcut}
+                  </span>
                 </div>
               </div>
 
-              <div className="mt-4 rounded-lg border-[3px] border-[#6da2ad] bg-[#274b61] p-3 shadow-[2px_2px_0_#000]">
-                <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7edf4] drop-shadow-[2px_2px_0_#000] sm:text-xs">
-                  Screenshot Details
+              <div>
+                <p className="text-xs uppercase tracking-[0.16em] text-[#d7edf4] drop-shadow-[1px_1px_0_#000]">
+                  Keterangan
                 </p>
-                <p className="mt-2 text-sm leading-7 drop-shadow-[2px_2px_0_#000]">
-                  {activeMeta.description}
+                <p className="mt-1 text-sm leading-relaxed text-[#f5fbff] drop-shadow-[1px_1px_0_#000]">
+                  {active.description}
                 </p>
+              </div>
+
+              <div>
+                <p className="text-xs uppercase tracking-[0.16em] text-[#d7edf4] drop-shadow-[1px_1px_0_#000]">
+                  Highlight Kemampuan:
+                </p>
+                <ul className="mt-2 space-y-1.5 text-xs sm:text-sm">
+                  {active.highlights.map((h, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-[#49fc00] drop-shadow-[1px_1px_0_#000]">•</span>
+                      <span className="text-[#e6e6e6] drop-shadow-[1px_1px_0_#000]">{h}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
         </div>
-      ) : null}
-    </section>
+      </div>
+
+      {/* Fullscreen Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4 sm:p-6"
+            onClick={() => setLightboxOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="font-dialog-custom relative max-h-[92vh] w-full max-w-5xl overflow-hidden rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#305b75] text-white shadow-[6px_6px_0_#000]"
+              data-ui="gt-dialog"
+            >
+              <div className="flex items-center justify-between border-b border-[#6da2ad]/40 px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-2">
+                  <Image
+                    src={active.icon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="pixelated h-5 w-5 object-contain"
+                  />
+                  <h3 className="text-base font-semibold text-[#19b9ff] drop-shadow-[2px_2px_0_#000] sm:text-xl">
+                    {active.title}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(false)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#6da2ad] bg-[#274b61] text-white transition hover:bg-[#223f51]"
+                  aria-label="Close fullscreen modal"
+                >
+                  <FontAwesomeIcon icon={faXmark} className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="overflow-y-auto p-4 bg-[#223f51] sm:p-6">
+                <div className="relative aspect-[16/10.5] w-full overflow-hidden rounded-lg border-[3px] border-[#7db9c5]">
+                  <Image
+                    src={active.src}
+                    alt={active.title}
+                    fill
+                    className="object-contain"
+                    sizes="100vw"
+                  />
+                </div>
+                <p className="mt-3 text-center text-sm text-[#d7edf4] drop-shadow-[1px_1px_0_#000]">
+                  {active.description}
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
   );
 }

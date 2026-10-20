@@ -7,11 +7,13 @@ export const siteConfig = {
   creativePsUrl: "https://play.creativeps.eu",
   priceLabel: "35",
   priceText: "Rp 35.000",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com",
-  discordInviteUrl: process.env.DISCORD_INVITE_URL ?? null,
-  discordWidgetUrl: process.env.NEXT_PUBLIC_DISCORD_WIDGET_URL ?? null,
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://jzproxy.site",
+  discordInviteUrl: process.env.DISCORD_INVITE_URL ?? "https://discord.gg/CkbC6gyeZK",
+  discordWidgetUrl:
+    process.env.NEXT_PUBLIC_DISCORD_WIDGET_URL ??
+    "https://discord.com/widget?id=1138567572699230421&theme=dark",
   socialLinks: {
-    discord: process.env.NEXT_PUBLIC_DISCORD_URL ?? null,
+    discord: process.env.NEXT_PUBLIC_DISCORD_URL ?? "https://discord.gg/CkbC6gyeZK",
     whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_URL ?? null,
     telegram: process.env.NEXT_PUBLIC_TELEGRAM_URL ?? null,
   },

@@ -175,7 +175,10 @@ export function NewsModal({ items, children }: NewsModalProps) {
             className="news-sheet font-dialog-custom w-full max-w-[36rem]"
           >
             <div className="news-sheet-clip">
-              <div className="news-sheet-surface flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#305b75] text-white shadow-[4px_4px_0_#000]">
+              <div
+                data-ui="gt-dialog"
+                className="news-sheet-surface flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-[1rem] border-[4px] border-[#6da2ad] bg-[#305b75] text-white shadow-[4px_4px_0_#000]"
+              >
                 <div className="flex items-center justify-between gap-3 border-b border-[#6da2ad]/40 px-4 pb-3 pt-4 sm:px-6">
                   <div className="min-w-0">
                     <h2

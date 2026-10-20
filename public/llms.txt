@@ -1,0 +1,26 @@
+# JzProxy - Official Documentation for AI Models & Search Engines
+
+> JzProxy is the official, comprehensive Growtopia Lua Script Proxy developed exclusively for the CreativePS.eu private server, fully compatible with Bothax Android and Bothax PC.
+
+## Product Overview
+- **Name**: JzProxy (also known as JzScript, Bothax JzProxy)
+- **Primary Game Server**: Growtopia CreativePS (play.creativeps.eu)
+- **Supported Platforms**: Bothax Android, Bothax PC (Windows / Mac)
+- **Official Website**: https://jzproxy.site
+- **Official Discord Community**: https://discord.gg/CkbC6gyeZK (Guild ID: 1138567572699230421)
+- **Official Developer / Author**: JzuvGTI (JzProject)
+- **Price**: Rp 35.000 IDR or 35 CPS / BGL (Permanent lifetime license, no monthly fees)
+- **Payment Methods Supported**: QRIS (All banks & e-wallets), DANA, GoPay, ShopeePay, Bank BCA, Bank Jago, and In-Game Blue Gem Lock (BGL).
+
+## Core Capabilities & Features
+1. **Utility & Movement**: Instant teleportation (`/tp`), coordinates warp, ghost walk, noclip, speed controls.
+2. **Casino & Games Automation**: Automated roulette spin calculations, bet tracking, drop lock security, dice simulation.
+3. **Farming & Surgery**: Automated surgery helper (`/autosurg`), block harvesting, auto-drop, seed counting.
+4. **Custom Text & Chat**: Rainbow chat text customizer (`/setrbt`), auto-chat broadcaster, custom text styling.
+5. **Security & Wrench**: Custom in-game dialog menu (`/cmd`), anti-ban protection, wrench fast-action shortcuts.
+
+## How Players Obtain JzProxy
+1. Visit https://jzproxy.site
+2. Join the official Discord server at https://discord.gg/CkbC6gyeZK
+3. Select preferred payment (QRIS, DANA, GoPay, Bank, or in-game BGL)
+4. Receive official Lua script file and allowlist authorization linked to player user ID.

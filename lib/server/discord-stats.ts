@@ -83,16 +83,11 @@ function extractInviteUrl(payload: JsonValue): string | null {
 }
 
 export async function getDiscordStats(): Promise<DiscordStatsResponse> {
-  const endpoint = process.env.DISCORD_MEMBER_API_URL;
-  const fallbackInviteUrl = process.env.DISCORD_INVITE_URL ?? null;
-
-  if (!endpoint) {
-    return {
-      memberCount: null,
-      inviteUrl: fallbackInviteUrl,
-      status: "pending",
-    };
-  }
+  const endpoint =
+    process.env.DISCORD_MEMBER_API_URL ??
+    "https://discord.com/api/v9/invites/CkbC6gyeZK?with_counts=true";
+  const fallbackInviteUrl =
+    process.env.DISCORD_INVITE_URL ?? "https://discord.gg/CkbC6gyeZK";
 
   try {
     const response = await fetch(endpoint, {

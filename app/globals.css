@@ -1,9 +1,29 @@
 @import "tailwindcss";
 
-:root,
-html,
-body {
+:root {
+  color-scheme: light;
+  --bg-page: #f5f7fa;
+  --text-page: #0f172a;
+  --text-muted: #64748b;
+  --border-shell: rgba(203, 213, 225, 0.85);
+  --shell-bg: transparent;
+  --card-bg: rgba(255, 255, 255, 0.96);
+  --header-bg: rgba(255, 255, 255, 0.88);
+  --nav-hover: rgba(241, 245, 249, 0.95);
+  --surface-step: #e2e8f0;
+}
+
+.dark {
   color-scheme: dark;
+  --bg-page: #070d14;
+  --text-page: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-shell: rgba(30, 41, 59, 0.9);
+  --shell-bg: transparent;
+  --card-bg: rgba(14, 23, 34, 0.88);
+  --header-bg: rgba(7, 13, 20, 0.85);
+  --nav-hover: rgba(30, 41, 59, 0.7);
+  --surface-step: #1e293b;
 }
 
 html {
@@ -12,17 +32,43 @@ html {
 }
 
 body {
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at top right, rgba(63, 63, 70, 0.24), transparent 46%),
-    radial-gradient(circle at bottom left, rgba(39, 39, 42, 0.18), transparent 42%),
-    rgb(9 9 11);
-  color: rgb(244 244 245);
+  min-height: 100dvh;
+  background-color: var(--bg-page);
+  color: var(--text-page);
   font-family: var(--font-body), "Segoe UI", sans-serif;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, header > div, footer > div {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* View Transitions API: Paper unroll / circular reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+.dark::view-transition-new(root) {
+  z-index: 1;
+}
+
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 * {
@@ -51,8 +97,8 @@ body {
 }
 
 ::selection {
-  background: rgba(59, 130, 246, 0.28);
-  color: white;
+  background: rgba(25, 185, 255, 0.35);
+  color: inherit;
 }
 
 a,
@@ -67,75 +113,20 @@ img {
 
 .site-shell {
   position: relative;
+  width: 100%;
 }
 
+/* Seamless flowing section container (not boxed inside card) */
 .section-shell {
-  border: 1px solid rgba(39, 39, 42, 0.95);
-  background: rgba(9, 9, 11, 0.78);
-  border-radius: 1.5rem;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
-}
-
-.section-kicker {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid rgba(63, 63, 70, 0.95);
-  background: rgba(24, 24, 27, 0.7);
-  border-radius: 999px;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgb(161 161 170);
-}
-
-.font-mono-custom {
-  font-family: var(--font-mono), monospace;
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  width: 100%;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
 }
 
 .font-dialog-custom {
   font-family: var(--font-dialog), var(--font-display), sans-serif;
   font-weight: 700;
-}
-
-.hero-stage::after {
-  content: none;
-}
-
-.stat-card {
-  border-radius: 1rem;
-  border: 1px solid rgba(39, 39, 42, 0.95);
-  background: rgba(9, 9, 11, 0.82);
-  padding: 1.4rem;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
-}
-
-.stat-icon {
-  display: inline-flex;
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(63, 63, 70, 0.95);
-  background: rgba(24, 24, 27, 0.82);
-  color: rgb(191 219 254);
-}
-
-.shimmer-line {
-  position: relative;
-  overflow: hidden;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(39, 39, 42, 0.8),
-      rgba(63, 63, 70, 0.95),
-      rgba(39, 39, 42, 0.8)
-    );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
 }
 
 .news-overlay {
@@ -262,25 +253,8 @@ img {
   transition-duration: 320ms;
 }
 
-.news-carousel-track {
-  transition: transform 220ms ease-out;
-}
-
-.animate-panel-in {
-  animation: panel-in 180ms ease-out;
-}
-
 .animate-panel-pulse {
   animation: panel-pulse 140ms ease-out;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -20% 0;
-  }
 }
 
 @keyframes news-sheet-unroll {
@@ -332,17 +306,6 @@ img {
   }
   100% {
     clip-path: inset(0 0 0 0 round 1rem);
-  }
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
